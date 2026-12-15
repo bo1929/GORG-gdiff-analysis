@@ -2,6 +2,8 @@ library(dplyr); library(ggplot2); library(vroom); library(latex2exp)
 library(scales)
 library(ggpubr)
 library(cowplot)
+library(tidyr)
+
 lvl=c("gdiff", "fastani", "mash", "dashing2", "skani")
 mc = c("#809D6F", "#D0D55C", "#BD4030", "#C3A97E", "#769DA6", "#A69E33", "#734002", "#595622", "#8C873F",  "#474B71")
 colm = c("genome_a", "genome_b", "ani_true")
@@ -80,6 +82,7 @@ mape_lte99 <- df %>%
   filter(method!="dashing2" | ani_true > 75) %>%
   mutate(ani_bin = cut((100-ani_true)/100, c(0.01, 0.05, 0.10, 0.15, 0.20, 0.25, 0.30, 0.35), include.lowest = T)) %>%
   group_by(ani_bin, method) %>%
+  # summarize(x=n()) +
   summarize(z=mean(abs((100-ani_true)-(100-ani_est))/(100-ani_true))*100, na.rm=T) %>%
   complete(z) %>%
   mutate(method=factor(method, levels=lvl)) %>%
@@ -102,7 +105,7 @@ mape_lte99 <- df %>%
   theme_classic() +
   theme(axis.text.x.bottom = element_text(angle=30, hjust = 1), legend.title = element_text(vjust=2))
 mape_lte99
-ggsave("./results/G-mape-lte99-anib.pdf", width = 5.85, height = 2.25)
+# ggsave("./results/G-mape-lte99-anib.pdf", width = 5.85, height = 2.25)
 
 df %>% filter(ani_true <= 99) %>%
   # mutate(ani_bin = cut(ani_true, c(60, 75, 90, 95, 99))) %>%
@@ -122,7 +125,7 @@ df %>% filter(ani_true <= 99) %>%
   scale_color_manual(values = mc) + scale_y_continuous(labels=percent) +
   scale_fill_manual(values = mc) + theme(axis.text.x = element_blank()) +
   labs(x="", fill="Method") + coord_cartesian(ylim = c(-0.45, 0.60)) 
-ggsave("./results/G-bias-violin-lt99-anib.pdf", width = 7, height = 3.25)
+# ggsave("./results/G-bias-violin-lt99-anib.pdf", width = 7, height = 3.25)
 
 ggscatter(
   df %>% filter(ani_true > 90),
@@ -178,7 +181,7 @@ df %>%
   theme_cowplot(font_size = 11) +
   coord_cartesian(x=c(0.1, 0.2), y=c(0.1, 0.2)) +
   labs(y=TeX(r'(${\hat{D}$})'), x=TeX(r'(${D_{ANIb}$})'), color="Method", fill="Method")
-ggsave("./results/G-pcorr-mape-lt90gt80-anib.pdf", width = 5, height = 3.75)
+# ggsave("./results/G-pcorr-mape-lt90gt80-anib.pdf", width = 5, height = 3.75)
 
 df %>%
   filter((ani_true > 90)) %>%
@@ -208,7 +211,7 @@ df %>%
   theme_cowplot(font_size = 11) +
   coord_cartesian(x=c(0.0, 0.1), y=c(0.0, 0.1)) +
   labs(y=TeX(r'(${\hat{D}$})'), x=TeX(r'(${D_{ANIb}$})'), color="Method", fill="Method")
-ggsave("./results/G-pcorr-mape-gt90-anib.pdf", width = 5, height = 3.75)
+# ggsave("./results/G-pcorr-mape-gt90-anib.pdf", width = 5, height = 3.75)
 
 df %>% filter(ani_true <= 99) %>%
   filter(method!="skani" | ani_true > 80) %>%
@@ -234,7 +237,7 @@ df %>% filter(ani_true <= 99) %>%
   scale_color_manual(values = mc) +
   scale_shape_manual(values = c(16, 16, 17, 16, 16)) +
   theme(axis.text.x = element_text(angle=30, hjust=1))
-ggsave("./results/G-mape-summary-lt99-anib.pdf", width = 4, height = 2.25)
+# ggsave("./results/G-mape-summary-lt99-anib.pdf", width = 4, height = 2.25)
 
 merge(
   df %>% mutate(ani_bin=cut(ani_true, c(65, 70, 75, 80, 100))) %>% group_by(method, ani_bin) %>% summarise(c=n()),
@@ -248,32 +251,48 @@ merge(
   scale_fill_manual(values = mc) +
   # scale_color_manual(values = mc) +
   scale_y_continuous(labels = percent)
-ggsave("./results/G-completeness_percent-bar-anib.pdf", width = 4, height = 2.5)
+# ggsave("./results/G-completeness_percent-bar-anib.pdf", width = 4, height = 2.5)
 
 cnpairs <- df %>%
-  group_by(ani_true, method) %>% summarise(nx=n()) %>%
+  group_by(ani_true, method) %>%
+  summarise(nx=n()) %>%
+  mutate(nx=if_else(is.na(nx), 0, nx)) %>%
   group_by(method) %>%
-  arrange(ani_true) %>%
+  arrange(100-ani_true) %>%
+  complete(ani_true) %>%
+  arrange(100-ani_true) %>%
   mutate(nt = cumsum(nx)) %>%
   # mutate(ani_true=round(1-ani_true/100, 3)) %>%
   mutate(ani_true=round(ani_true, 1)) %>%
   group_by(ani_true, method) %>%
   summarize(nt=mean(nt)) %>%
+  ungroup() %>%
+  {
+    plot_df <- .
+    bind_rows(
+      plot_df,
+      plot_df %>%
+        group_by(method) %>%
+        slice_min(ani_true, n = 1, with_ties = FALSE) %>%
+        ungroup() %>%
+        mutate(ani_true = min(plot_df$ani_true))
+    )
+  } %>%
   ggplot() +
-  aes(x=1-(1-ani_true/100), y=nt, color=method) +
-  geom_line(aes(group=method, linetype = method), linewidth=2) +
+  aes(x=(1-ani_true/100), y=nt, color=method) +
+  geom_step(aes(group=method, linetype = method), linewidth=2) +
   geom_hline(yintercept = 251534, color="darkgray", linetype="dashed") +
   # stat_smooth(aes(group=method), m) +
   theme_bw() +
   # labs(x=TeX(r'($D_{ANIb})'), y="# of pairs", title="251,534 pairs from GORG") +
   labs(x=TeX(r'($D_{ANIb})'), y="Cumulative num. of pairs") + # title="251,534 pairs from GORG"
   scale_color_manual(values = mc) +
-  scale_x_continuous(labels = c(0.3, 0.2, 0.1, 0.0)) +
-  scale_linetype_manual(values = c(1, 1, 2, 3, 1))#  +
+  # scale_x_continuous(labels = c(0.3, 0.2, 0.1, 0.0)) +
+  scale_linetype_manual(values = c(1, 1, 2, 3, 1))#   +
   # scale_linetype_manual(values = c(1, 1, 1, 1, 1))#  +
-# scale_y_continuous(labels = percent)
+  # scale_y_continuous(labels = percent)
 cnpairs
-ggsave("./results/G-completeness_count-cumulative-anib.pdf", width = 4, height = 2.5)
+# ggsave("./results/G-completeness_count-cumulative-anib.pdf", width = 4, height = 2.5)
 
 df <- vroom("gene_coordinates/blastn-comparison/genes_mapped.tsv")
 names(df)[1] <- "Genome A"
@@ -286,7 +305,7 @@ blastnc <- merge(df, df_ani) %>%
   filter(blastn_aln_len > 200) %>%
   ggplot() +
   aes(x=blastn_d, y=gdiff_d, color=1-`ANIgenome, %`/100) +
-  geom_point(alpha=0.25) +
+  geom_point(alpha=0.2, size=0.66) +
   stat_cor(aes(label = ..r.label..), method = "pearson", label.y = 0.29) +
   geom_abline(color="red") +
   scale_color_viridis_c(end = 1, option = "G") +
@@ -450,4 +469,3 @@ if (T) {
     theme(axis.text.x = element_text(angle=30, hjust=1))
   ggsave("./results/G-mape-gdiff-config-anib.pdf", width = 5, height = 3.5)
 }
-
