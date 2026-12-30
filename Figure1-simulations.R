@@ -27,25 +27,25 @@ make_symmetric_mean <- function(df) {
   return(df)
 }
 
-df_fastani <- vroom("results/distances/fastani-frag1000.tsv") %>% 
+df_fastani <- vroom("simulations/results/distances/fastani-frag1000.tsv") %>% 
   select(genome_a, genome_b, ani_pct)
 df_fastani <- make_symmetric_max(df_fastani) %>% mutate(method="fastANI")
-df_mash <- vroom("results/distances/mash-k19-s10000.tsv") %>% 
+df_mash <- vroom("simulations/results/distances/mash-k19-s10000.tsv") %>% 
   select(genome_a, genome_b, ani_pct) %>% mutate(method="mash") %>%
   filter(grepl("gnd", genome_a))
-df_skani <- vroom("results/distances/skani-slow-min-af0.tsv") %>% 
+df_skani <- vroom("simulations/results/distances/skani-slow-min-af0.tsv") %>% 
   select(genome_a, genome_b, ani_pct) %>% mutate(method="skani") %>%
   filter(grepl("gnd", genome_a))
-df_dashing2 <- vroom("results/distances/dashing2-v4.tsv") %>% 
+df_dashing2 <- vroom("simulations/results/distances/dashing2-v4.tsv") %>% 
   select(genome_a, genome_b, ani_pct) %>% mutate(method="dashing2") %>%
   filter(grepl("gnd", genome_a))
-df_gdiff <- vroom("results/distances/gdiff-frac50-k23-w23-h9-l333-n1000-delta3-chisq06635-p66.tsv") %>% 
+df_gdiff <- vroom("simulations/results/distances/gdiff-frac50-k23-w23-h9-l333-n1000-delta3-chisq06635-p66.tsv") %>% 
   mutate(ani_pct=100-100*distance) %>% 
   select(genome_a, genome_b, ani_pct) %>%
   mutate(method="gdiff")
 
 pairs <- df_mash %>% select(genome_a, genome_b)
-dfm <- vroom("metadata.tsv") %>% rename(genome_b=seed, genome_a=key)
+dfm <- vroom("simulations/metadata.tsv") %>% rename(genome_b=seed, genome_a=key)
 dfm <- merge(pairs, dfm)
 dfm <- dfm  %>% 
   mutate(missing_percent = if_else(is.na(missing_percent), 0, missing_percent)) %>%
@@ -89,8 +89,8 @@ df %>%
   scale_y_continuous(labels = percent, trans="log", breaks = c(0.001, 0.01, 0.1, 1)) +
   scale_color_manual(values = mc) +
   scale_fill_manual(values = mc)
-# ggsave("./S-mape-lt100-missing_data-long.pdf", width = 11, height = 2)
-# ggsave("./S-mape-lt100-missing_data.pdf", width = 8, height = 4)
+# ggsave("simulations/S-mape-lt100-missing_data-long.pdf", width = 11, height = 2)
+# ggsave("simulations/S-mape-lt100-missing_data.pdf", width = 8, height = 4)
 # We should clarify in the label of dashing2 that it's containment.
 
 df %>%
@@ -118,7 +118,7 @@ df %>%
   scale_color_manual(values = mc) +
   scale_fill_manual(values = mc) +
   coord_cartesian(ylim = c(0.0001, 1))
-# ggsave("./S-ape-lt100-violin.pdf", width = 6, height = 2)
+# ggsave("simulations/S-ape-lt100-violin.pdf", width = 6, height = 2)
 
 df %>%
   mutate(true_ani_bin=cut(1-true_ani/100, c(0.01, 0.05, 0.1, 0.2))) %>%
@@ -136,7 +136,7 @@ df %>%
   scale_y_continuous(labels = percent) +
   scale_color_manual(values = mc) +
   scale_fill_manual(values = mc)
-# ggsave("./S-bias-lt99-stat_smooth-high-wmissing.pdf", width = 4, height = 2.5)
+# ggsave("simulations/S-bias-lt99-stat_smooth-high-wmissing.pdf", width = 4, height = 2.5)
 
 bb <- df %>%
   mutate(true_ani_bin=cut(1-true_ani/100, c(0.01, 0.05, 0.1, 0.2))) %>%
@@ -156,7 +156,7 @@ bb <- df %>%
   scale_color_manual(values = mc) +
   scale_fill_manual(values = mc)
 bb
-# ggsave("./S-bias-lt99-stat_smooth-high-womissing.pdf", width = 4, height = 2.5)
+# ggsave("simulations/S-bias-lt99-stat_smooth-high-womissing.pdf", width = 4, height = 2.5)
 
 df %>%
   mutate(true_ani_bin=cut(1-true_ani/100, c(0.01, 0.05, 0.1, 0.2))) %>%
@@ -174,7 +174,7 @@ df %>%
   scale_y_continuous(labels = percent) +
   scale_color_manual(values = mc) +
   scale_fill_manual(values = mc)
-# ggsave("./S-bias-lt99-stat_smooth-rate-complete.pdf", width = 5, height = 3)
+# ggsave("simulations/S-bias-lt99-stat_smooth-rate-complete.pdf", width = 5, height = 3)
 
 df %>% filter(true_ani <= 99) %>%
   filter(missing_percent == 0) %>%
@@ -191,7 +191,7 @@ df %>% filter(true_ani <= 99) %>%
   scale_y_continuous(labels = percent) +
   scale_color_manual(values = mc) +
   scale_fill_manual(values = mc)
-# ggsave("./S-bias-lt99-ratevar_change.pdf", width = 5, height = 3)
+# ggsave("simulations/S-bias-lt99-ratevar_change.pdf", width = 5, height = 3)
 
 df %>% filter(true_ani <= 99) %>%
   filter(ratevar == "high") %>%
@@ -210,7 +210,7 @@ df %>% filter(true_ani <= 99) %>%
   scale_y_continuous(labels = percent) +
   scale_color_manual(values = mc) +
   scale_fill_manual(values = mc)
-# ggsave("./S-bias-lt99-missing_change.pdf", width = 5, height = 3)
+# ggsave("simulations/S-bias-lt99-missing_change.pdf", width = 5, height = 3)
 
 df %>%
   filter(ratevar == "high") %>%
@@ -231,7 +231,7 @@ df %>%
   theme_bw() +
   scale_color_manual(values = mc) +
   scale_fill_manual(values = mc)
-# ggsave("./S-bias-lt100-high-complete.pdf", width = 8, height = 4.5)
+# ggsave("simulations/S-bias-lt100-high-complete.pdf", width = 8, height = 4.5)
 
 rv <- df %>%
   filter(missing_percent == 0) %>%
@@ -255,7 +255,7 @@ rv <- df %>%
   scale_y_continuous(labels=percent) +
   scale_shape_manual(values = c(16, 16, 17, 16, 16))
 rv
-# ggsave("./S-mape-lt100-ratevar_change-alt.pdf", width = 6, height = 2.5)
+# ggsave("simulations/S-mape-lt100-ratevar_change-alt.pdf", width = 6, height = 2.5)
 
 df %>%
   filter(true_ani != 100) %>%
@@ -287,7 +287,7 @@ df %>%
     aes(x=x, y=y, label=paste0("MAPE = ", round(mape, 2), "%")),
     hjust=0, vjust=0, show.legend = F, size = 3
   )
-ggsave("./S-point-zoom-high.pdf", width = 7, height = 3.5)
+ggsave("simulations/S-point-zoom-high.pdf", width = 7, height = 3.5)
 
 df %>%
   filter(missing_percent == 0) %>% # filter(true_ani > 99) %>%
@@ -320,7 +320,7 @@ df %>%
   scale_fill_viridis_c(option = "B", direction = -1) +
   scale_color_manual(values = c("black", "white")) +
   theme(axis.text.x.bottom = element_text(angle=0.45))
-ggsave("./S-mae-gt99.pdf", width = 8, height = 2.5)
+ggsave("simulations/S-mae-gt99.pdf", width = 8, height = 2.5)
 
 mc = c("#809D6F", "#D0D55C", "#BD4030", "#C3A97E", "#769DA6", "#A69E33", "#734002", "#595622", "#8C873F",  "#474B71")
 
@@ -328,11 +328,11 @@ mc = c("#809D6F", "#D0D55C", "#BD4030", "#C3A97E", "#769DA6", "#A69E33", "#73400
 if (T) {
 df_gdiff <- merge(
   rbind(
-    vroom("results/distances/gdiff-frac50-k23-w23-h9-l500-n1000-delta3-chisq10828-p66.tsv") %>%  mutate(method="gdiff: -h 9 -l 500 --frac 0.5"),
-    vroom("results/distances/gdiff-frac50-k23-w23-h10-l500-n1000-delta3-chisq10828-p66.tsv") %>%  mutate(method="gdiff: -h 10 -l 500 --frac 0.5"),
-    vroom("results/distances/gdiff-frac50-k23-w23-h11-l500-n1000-delta3-chisq10828-p66.tsv") %>%  mutate(method="gdiff: -h 11 -l 500 --frac 0.5"),
-    vroom("results/distances/gdiff-frac33-k23-w23-h9-l500-n1000-delta3-chisq10828-p66.tsv") %>%  mutate(method="gdiff: -h 9 -l 500 --frac 0.33"),
-    vroom("results/distances/gdiff-frac50-k23-w23-h9-l333-n1000-delta3-chisq06635-p66.tsv") %>%  mutate(method="gdiff (default): -h 9 -l 333 --frac 0.5  (*)")
+    vroom("simulations/results/distances/gdiff-frac50-k23-w23-h9-l500-n1000-delta3-chisq10828-p66.tsv") %>%  mutate(method="gdiff: -h 9 -l 500 --frac 0.5"),
+    vroom("simulations/results/distances/gdiff-frac50-k23-w23-h10-l500-n1000-delta3-chisq10828-p66.tsv") %>%  mutate(method="gdiff: -h 10 -l 500 --frac 0.5"),
+    vroom("simulations/results/distances/gdiff-frac50-k23-w23-h11-l500-n1000-delta3-chisq10828-p66.tsv") %>%  mutate(method="gdiff: -h 11 -l 500 --frac 0.5"),
+    vroom("simulations/results/distances/gdiff-frac33-k23-w23-h9-l500-n1000-delta3-chisq10828-p66.tsv") %>%  mutate(method="gdiff: -h 9 -l 500 --frac 0.33"),
+    vroom("simulations/results/distances/gdiff-frac50-k23-w23-h9-l333-n1000-delta3-chisq06635-p66.tsv") %>%  mutate(method="gdiff (default): -h 9 -l 333 --frac 0.5  (*)")
   )%>% 
     mutate(ani_pct=100-100*distance) %>% 
     select(genome_a, genome_b, ani_pct, method),
@@ -354,7 +354,7 @@ df_gdiff %>%
   scale_color_manual(values=c("#BD4030", "#9D4030", "#7D4030", "#5D4030", "#3D4030")) +
   scale_fill_manual(values=c("#BD4030", "#9D4030", "#7D4030", "#5D4030", "#3D4030")) +
   theme(legend.position = "bottom", legend.direction = "vertical")
-ggsave("./S-gdiff-config-compare.pdf", width = 5, height = 4)
+ggsave("simulations/S-gdiff-config-compare.pdf", width = 5, height = 4)
 }
 
 library(ggpmisc)
@@ -386,9 +386,9 @@ read_samples <- function(path) {
 }
 
 # ---------------- Load metadata ----------------
-meta <- vroom("metadata.tsv", delim = "\t", show_col_types = FALSE)
+meta <- vroom("simulations/metadata.tsv", delim = "\t", show_col_types = FALSE)
 
-# a5 keys, pruned (_p), with true ANI / missing% (like eval-simulations.R)
+# a5 keys, pruned (_p), with true ANI / missing% (like Figure1-simulations.R)
 dfm <- meta %>%
   filter(grepl("a5", key), grepl("_p", key)) %>%
   mutate(genome_b = seed,
@@ -399,7 +399,7 @@ dfm <- meta %>%
 # ---------------- BLAST (results-ORFvANI/results-combined.csv) ----------------
 # genome_b = base (_p0_s0), genome_a = variant (_pNN_sNN). Strip the "_c<x>"
 # suffix / "_a5" marker so genome_a matches metadata's genome_a_key.
-blast <- vroom("./results-ORFvANI/results-combined.csv.gz", delim = ",", show_col_types = FALSE) %>%
+blast <- vroom("simulations/results-ORFvANI/results-combined.csv.gz", delim = ",", show_col_types = FALSE) %>%
   filter(grepl("_p0_s0", genome_b)) %>%
   mutate(
     genome_b = gsub("_gnd00000_.*", "", genome_b),
@@ -409,13 +409,13 @@ blast <- vroom("./results-ORFvANI/results-combined.csv.gz", delim = ",", show_co
   transmute(genome_a, genome_b, ani_pct = mean_pident, stdev_pident, method = "BLAST")
 
 # ---------------- gdiff samples (lr_ub present -> filtered) ----------------
-gdiff <- read_samples("results/samples/gdiff-frac50-k23-w23-h9-l333-n1000-delta3.tsv") %>%
+gdiff <- read_samples("simulations/results/samples/gdiff-frac50-k23-w23-h9-l333-n1000-delta3.tsv") %>%
   group_by(genome_a, genome_b) %>%
   summarise(pair_ani(d, lr_ub), .groups = "drop") %>%
   mutate(method = "gdiff")
 
 # ---------------- fastANI samples (no lr_ub -> unfiltered) ----------------
-fastani <- read_samples("results/samples/fastani-frag1000.tsv") %>%
+fastani <- read_samples("simulations/results/samples/fastani-frag1000.tsv") %>%
   group_by(genome_a, genome_b) %>%
   summarise(pair_ani(d, lr_ub), .groups = "drop") %>%
   mutate(method = "fastANI")
@@ -455,4 +455,4 @@ plot_grid(
   nrow = 1,
   rel_widths = c(4.75, 3.25, 2.5)
 )
-ggsave2("./gorg-simulations-ani.pdf", width = 9, height = 2)
+ggsave2("simulations/gorg-simulations-ani.pdf", width = 9, height = 2)

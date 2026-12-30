@@ -48,7 +48,7 @@ p1 <- dfr %>%
   labs(y = "Stage", x = "Running time (sec)", fill = "Method", color="Method") +
   coord_cartesian(xlim = c(0, 1800))
 p1
-ggsave2("./S-running-time-wfmash-nt8.pdf", width = 4, height = 4.5)
+# ggsave2("./S-running-time-wfmash-nt8.pdf", width = 4, height = 4.5)
 
 p2 <- dfr %>%
   filter(case %in% c("NxQ", "index_N")) %>%
@@ -76,7 +76,7 @@ p2 <- dfr %>%
   labs(y = "Stage", x = "Peak memory (GB)", fill = "Method", color="Method") +
   coord_cartesian(xlim = c(0, 5.5))
 p2
-ggsave2("./S-peak-memory-wfmash-nt8.pdf", width = 4.25, height = 4.5)
+# ggsave2("./S-peak-memory-wfmash-nt8.pdf", width = 4.25, height = 4.5)
 
 dfg <- dff
 thw <- 0.5
@@ -102,7 +102,7 @@ p3 <- ggplot() +
     data = inter, aes(x=truth, y=d_gd, colour="gdiff"), alpha=0.85, shape=17) +
   annotate("text", x=0.02*lim, y=0.90*lim, hjust=0, colour="#595622", size=3.1,
            label=sprintf("wfmash  R = %.4f\ncoverage = %.1f%%", r_wf, 100*cov_wf)) +
-  annotate("text", x=0.02*lim, y=0.75*lim, hjust=0, colour="#9D4030", size=3.1,
+  annotate("text", x=0.02*lim, y=0.7*lim, hjust=0, colour="#9D4030", size=3.1,
            label=sprintf("gdiff   R = %.4f\ncoverage = %.1f%%", r_gd, 100*cov_gd)) +
   scale_colour_manual(values = c(wfmash="#595622", gdiff="#9D4030"), name = NULL) +
   theme_bw() +
@@ -110,7 +110,7 @@ p3 <- ggplot() +
   labs(x=TeX(r'(Gene $D$)'), y=TeX(r'(Gene $\hat{D}$)')) +
   coord_cartesian(xlim=c(0, 0.41), ylim=c(0, 0.41))
 p3
-ggsave2("./S-mape-corr-wfmash.pdf", width = 4.25, height = 4.5)
+# ggsave2("./S-mape-corr-wfmash.pdf", width = 4.25, height = 4.5)
 
 brks <- c(0, 0.05, 0.1, 0.2, 0.3, 0.55)
 
@@ -151,7 +151,7 @@ bins %>%
   theme_minimal_hgrid() +
   scale_y_continuous(labels = percent) +
   labs(x = TeX(r'(Gene $D$)'), y = "MAE")
-ggsave2("./S-mape-cov-wfmash.pdf", width = 4.5, height = 4.5)
+# ggsave2("./S-mape-cov-wfmash.pdf", width = 4.5, height = 4.5)
 
 
 options(scipen = 999)
@@ -163,28 +163,32 @@ df <- df %>% filter(dataset == "uniform-intergenic")
 pth <- df %>% 
   filter(config=="k25-w29-frac1.0") %>%
   filter(!grepl("gnd00000", variant)) %>%
-  filter(l == 1000) %>%
+  filter(l == 500) %>%
   ggplot() +
   # geom_point() +
   facet_wrap(~ratevar, nrow = 2) +
+  # facet_grid(rows=vars(ratevar), cols=vars(l)) +
   stat_summary_bin(size=0.15, alpha=0.75, aes(y = threshold_low, x = true_gnd, color=factor(level)), bins = 20) +
   stat_summary_bin(size=0.15, alpha=0.75, aes(y = threshold_high, x = true_gnd, color=factor(level)), bins = 20) +
   geom_abline(color="red") +
   scale_color_discrete(palette="viridis") +
-  labs(x=TeX(r'($D$)'), y=TeX(r'(Threshold at $\alpha$)'), color=TeX(r'($\alpha$)')) +
+  labs(x=TeX(r'($D$)'), y=TeX(r'(Threshold at $p$)'), color=TeX(r'($p$)')) +
   theme_bw()
 pth
 
 plot_grid(
   p3 + theme(legend.position = "bottom"),
-  p1 + theme(legend.position = "none", axis.title.y = element_blank()),
-  p2 + theme(legend.position = "none", axis.title.y = element_blank(), axis.text.y = element_blank()),
-  pth + theme(legend.position = "bottom") + 
-    guides(color = guide_legend(nrow = 2, byrow = TRUE)) +
+  plot_grid(
+      p1 + theme(legend.position = "none", axis.title.y = element_blank()),
+      p2 + theme(legend.position = "none", axis.title.y = element_blank()),
+      ncol = 1
+  ),
+  pth + theme(legend.position = "right") + 
+    # guides(color = guide_legend(nrow = 2, byrow = TRUE)) +
     theme(legend.margin = margin(0, 0, 0, 0)),
-  nrow=1, rel_widths = c(0.8, 0.75, 0.55, 0.7)
+  nrow=1, rel_widths = c(0.8, 0.75, 0.8)
 )
-ggsave2("./combined-plot.pdf", width = 9, height = 3.5)
+# ggsave2("./combined-plot.pdf", width = 8.5, height = 3)
 
 draw_key_arrow <- function(data, params, size) {
   grid::gTree(children = grid::gList(
@@ -202,14 +206,14 @@ arrow_legend <- data.frame(
   direction = "arrow"
 )
 
-p2 <- df %>%
+pz <- df %>%
   filter(config=="k25-w29-frac1.0") %>%
   filter(!grepl("gnd00000", variant)) %>%
-  filter(l == 1000) %>%
+  filter(l == 500) %>%
   # mutate(gnd_bin=cut(true_gnd, c(1:20)/100)) %>%
   mutate(gnd_bin=round(true_gnd, 2)) %>%
   filter(level==0.01) %>%
-  group_by(ratevar, gnd_bin, level) %>%
+  group_by(config, l, ratevar, gnd_bin, level) %>%
   summarize(
     threshold_low=mean(threshold_low),
     threshold_high=mean(threshold_high),
@@ -219,13 +223,12 @@ p2 <- df %>%
   ggplot() +
   # geom_abline() +
   # geom_point(alpha=0.1) +
-  # facet_grid(rows=vars(ratevar), cols=vars(level)) +\
-  facet_wrap(~ratevar, scale="free") +
+  facet_wrap(~ratevar, scale="fixed") +
+  # facet_grid(rows=vars(ratevar), cols=vars(config)) +
   geom_segment(arrow = arrow(length = unit(2, "pt"), type = "closed"),
-               aes(color=gnd_bin, xend = threshold_low, x = truth_realized_tail_low, y=threshold_high, yend = truth_realized_tail_high)
-               # aes(color=gnd_bin, x = threshold_low, y = truth_realized_tail_low, xend=threshold_high, yend = truth_realized_tail_high)
+               aes(color=gnd_bin, xend = threshold_low, x = truth_realized_tail_low, yend=threshold_high, y = truth_realized_tail_high)
+               # aes(color=gnd_bin, xend = threshold_low, x = truth_realized_tail_low, yend=threshold_high, y = truth_realized_tail_high)
   ) +
-  # legend-only arrow; colour=NA keeps it out of the panel
   geom_segment(data=arrow_legend,
                aes(x=x, xend=xend, y=y, yend=yend, linetype=direction),
                inherit.aes=FALSE, colour=NA,
@@ -236,6 +239,68 @@ p2 <- df %>%
   scale_color_viridis_c(option = "mako", end = 0.85) +
   theme_bw() +
   theme(legend.position = "bottom") +
-  labs(x=TeX(r'(Lower tail ($\alpha=0.01$))'), y=TeX(r'(Upper tail ($\alpha=0.01$))'), color=TeX(r'($D$)')) # +
+  labs(x=TeX(r'(Lower tail ($p=0.01$))'), y=TeX(r'(Upper tail ($p=0.01$))'), color=TeX(r'($D$)')) # +
 # theme(strip.text = element_blank(), strip.background = element_blank())
-p2
+pz
+
+pz <- df %>%
+  filter(config == "k25-w29-frac1.0") %>%
+  filter(!grepl("gnd00000", variant)) %>%
+  filter(l == 500, level == 0.01) %>%
+  mutate(gnd_bin = round(true_gnd, 2)) %>%
+  group_by(config, l, ratevar, gnd_bin, level) %>%
+  summarize(
+    threshold_low = mean(threshold_low),
+    threshold_high = mean(threshold_high),
+    truth_realized_tail_low = mean(truth_realized_tail_low),
+    truth_realized_tail_high = mean(truth_realized_tail_high),
+    .groups = "drop"
+  ) %>%
+  pivot_longer(
+    c(threshold_low, threshold_high,
+      truth_realized_tail_low, truth_realized_tail_high),
+    names_to = c("source", "tail"),
+    names_pattern = "(threshold|truth_realized_tail)_(low|high)"
+  ) %>%
+  mutate(
+    source = recode(source,
+                    threshold = "Gdiff",
+                    truth_realized_tail = "Empirical"),
+    tail = recode(tail, low = "Lower tail", high = "Upper tail")
+  ) %>%
+  ggplot(aes(source, value, color = gnd_bin,
+             group = interaction(gnd_bin, tail, ratevar))) +
+  geom_line(linewidth = 0.5) +
+  geom_point(size = 2) +
+  facet_grid(tail ~ ratevar, scales = "free_y") +
+  scale_color_viridis_c(option = "mako", end = 0.85) +
+  theme_bw() + theme(panel.grid.major.x = element_blank()) +
+  labs(x = NULL, y = TeX(r'(Threshold at $p=0.01$)'), color = TeX(r'($D$)'))
+pz
+
+plot_grid(
+  p3 + theme(legend.position = "bottom"),
+  plot_grid(
+    p1 + theme(legend.position = "none", axis.title.y = element_blank()),
+    p2 + theme(legend.position = "none", axis.title.y = element_blank()),
+    ncol = 1
+  ),
+  pz + theme(legend.position = "bottom") + 
+    # guides(color = guide_legend(nrow = 2, byrow = TRUE)) +
+    theme(legend.margin = margin(0, 0, 0, 0)),
+  nrow=1, rel_widths = c(0.8, 0.75, 0.8)
+)
+# ggsa
+
+tm <- plot_grid(
+  p1 + theme(legend.position = "none", axis.title.y = element_blank()),
+  p2 + theme(legend.position = "none", axis.title.y = element_blank()),
+  ncol = 2
+)
+
+plot_grid(
+  p3 + theme(legend.position = "bottom"),
+  plot_grid(tm, tm, nrow = 2),
+  nrow=1, rel_widths = c(0.6, 1)
+)
+# ggsa
