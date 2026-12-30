@@ -6,7 +6,7 @@
 #   ./02-run-tools.sh --variant V                      # one pair
 #
 # IN   --plan FILE   design to run [OUTDIR/plan.tsv]   --variant V   one pair instead
-#      --outdir DIR                results directory [./results]
+#      --outdir DIR                results directory [./results-wfmash-comparison]
 #      --seed, --alpha             taken from the plan, or parsed from the variant name
 #      -k, --kmer INT              k-mer length [23]
 #      -l, --window INT            roll window in k-mers [333]
@@ -30,7 +30,7 @@ WFMASH="${WFMASH:-$HERE/bin/wfmash}"
 MAKEFAI="${MAKEFAI:-$HERE/lib/make-fai.py}"
 TIMEIT="${TIMEIT:-$HERE/lib/timeit.py}"
 
-VARIANT=""; PLAN=""; SEED=""; ALPHA=""; OUTDIR="./results"
+VARIANT=""; PLAN=""; SEED=""; ALPHA=""; OUTDIR="./results-wfmash-comparison"
 K=23; L=333; S=100; PCT=70; THREADS=4; PREFIX="Q_"; SKIP=0
 
 while [ $# -gt 0 ]; do

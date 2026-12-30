@@ -17,9 +17,9 @@ library(cowplot); library(patchwork); library(stringr)
 library(ggstar);
 library(grid)
 
-dfg <- vroom("results/genes-joined-all.tsv.gz")
+dfg <- vroom("results-wfmash-comparison/genes-joined-all.tsv.gz")
 dff <- dfg
-dfs <- vroom("results/genome-all.tsv.gz")
+dfs <- vroom("results-wfmash-comparison/genome-all.tsv.gz")
 dfr <- vroom("resource-scaling-nt8-10x100.tsv")
 
 p1 <- dfr %>%
@@ -153,144 +153,6 @@ bins %>%
   labs(x = TeX(r'(Gene $D$)'), y = "MAE")
 # ggsave2("./S-mape-cov-wfmash.pdf", width = 4.5, height = 4.5)
 
-
-options(scipen = 999)
-
-df <- vroom("threshold-per-pair.tsv", comment = "#")
-df <- df %>% mutate(ratevar=if_else(grepl("a5", variant), "High rate variation", "Low rate variation"))
-df <- df %>% filter(dataset == "uniform-intergenic")
-
-pth <- df %>% 
-  filter(config=="k25-w29-frac1.0") %>%
-  filter(!grepl("gnd00000", variant)) %>%
-  filter(l == 500) %>%
-  ggplot() +
-  # geom_point() +
-  facet_wrap(~ratevar, nrow = 2) +
-  # facet_grid(rows=vars(ratevar), cols=vars(l)) +
-  stat_summary_bin(size=0.15, alpha=0.75, aes(y = threshold_low, x = true_gnd, color=factor(level)), bins = 20) +
-  stat_summary_bin(size=0.15, alpha=0.75, aes(y = threshold_high, x = true_gnd, color=factor(level)), bins = 20) +
-  geom_abline(color="red") +
-  scale_color_discrete(palette="viridis") +
-  labs(x=TeX(r'($D$)'), y=TeX(r'(Threshold at $p$)'), color=TeX(r'($p$)')) +
-  theme_bw()
-pth
-
-plot_grid(
-  p3 + theme(legend.position = "bottom"),
-  plot_grid(
-      p1 + theme(legend.position = "none", axis.title.y = element_blank()),
-      p2 + theme(legend.position = "none", axis.title.y = element_blank()),
-      ncol = 1
-  ),
-  pth + theme(legend.position = "right") + 
-    # guides(color = guide_legend(nrow = 2, byrow = TRUE)) +
-    theme(legend.margin = margin(0, 0, 0, 0)),
-  nrow=1, rel_widths = c(0.8, 0.75, 0.8)
-)
-# ggsave2("./combined-plot.pdf", width = 8.5, height = 3)
-
-draw_key_arrow <- function(data, params, size) {
-  grid::gTree(children = grid::gList(
-    grid::textGrob("empirical", x = 0.00, hjust = 0.25, gp = grid::gpar(fontsize = 9)),
-    grid::segmentsGrob(0.38, 0.5, 0.62, 0.5,
-                       gp = grid::gpar(lwd = 1.2),
-                       arrow = grid::arrow(length = grid::unit(2, "pt"), type = "closed")),
-    grid::textGrob("model", x = 0.98, hjust = 1, gp = grid::gpar(fontsize = 9))
-  ))
-}
-
-arrow_legend <- data.frame(
-  ratevar = unique(df$ratevar)[1],
-  x = 0, xend = 0, y = 0, yend = 0,
-  direction = "arrow"
-)
-
-pz <- df %>%
-  filter(config=="k25-w29-frac1.0") %>%
-  filter(!grepl("gnd00000", variant)) %>%
-  filter(l == 500) %>%
-  # mutate(gnd_bin=cut(true_gnd, c(1:20)/100)) %>%
-  mutate(gnd_bin=round(true_gnd, 2)) %>%
-  filter(level==0.01) %>%
-  group_by(config, l, ratevar, gnd_bin, level) %>%
-  summarize(
-    threshold_low=mean(threshold_low),
-    threshold_high=mean(threshold_high),
-    truth_realized_tail_low=mean(truth_realized_tail_low),
-    truth_realized_tail_high=mean(truth_realized_tail_high)
-  ) %>%
-  ggplot() +
-  # geom_abline() +
-  # geom_point(alpha=0.1) +
-  facet_wrap(~ratevar, scale="fixed") +
-  # facet_grid(rows=vars(ratevar), cols=vars(config)) +
-  geom_segment(arrow = arrow(length = unit(2, "pt"), type = "closed"),
-               aes(color=gnd_bin, xend = threshold_low, x = truth_realized_tail_low, yend=threshold_high, y = truth_realized_tail_high)
-               # aes(color=gnd_bin, xend = threshold_low, x = truth_realized_tail_low, yend=threshold_high, y = truth_realized_tail_high)
-  ) +
-  geom_segment(data=arrow_legend,
-               aes(x=x, xend=xend, y=y, yend=yend, linetype=direction),
-               inherit.aes=FALSE, colour=NA,
-               arrow=arrow(length=unit(2, "pt"), type="closed"),
-               key_glyph=draw_key_arrow, show.legend=TRUE) +
-  scale_linetype_manual(values=c("arrow"="solid"), name=NULL) +
-  guides(linetype=guide_legend(label=FALSE, title=NULL, keywidth=unit(90, "pt"), keyheight=unit(0.5, "cm"), order=2)) +
-  scale_color_viridis_c(option = "mako", end = 0.85) +
-  theme_bw() +
-  theme(legend.position = "bottom") +
-  labs(x=TeX(r'(Lower tail ($p=0.01$))'), y=TeX(r'(Upper tail ($p=0.01$))'), color=TeX(r'($D$)')) # +
-# theme(strip.text = element_blank(), strip.background = element_blank())
-pz
-
-pz <- df %>%
-  filter(config == "k25-w29-frac1.0") %>%
-  filter(!grepl("gnd00000", variant)) %>%
-  filter(l == 500, level == 0.01) %>%
-  mutate(gnd_bin = round(true_gnd, 2)) %>%
-  group_by(config, l, ratevar, gnd_bin, level) %>%
-  summarize(
-    threshold_low = mean(threshold_low),
-    threshold_high = mean(threshold_high),
-    truth_realized_tail_low = mean(truth_realized_tail_low),
-    truth_realized_tail_high = mean(truth_realized_tail_high),
-    .groups = "drop"
-  ) %>%
-  pivot_longer(
-    c(threshold_low, threshold_high,
-      truth_realized_tail_low, truth_realized_tail_high),
-    names_to = c("source", "tail"),
-    names_pattern = "(threshold|truth_realized_tail)_(low|high)"
-  ) %>%
-  mutate(
-    source = recode(source,
-                    threshold = "Gdiff",
-                    truth_realized_tail = "Empirical"),
-    tail = recode(tail, low = "Lower tail", high = "Upper tail")
-  ) %>%
-  ggplot(aes(source, value, color = gnd_bin,
-             group = interaction(gnd_bin, tail, ratevar))) +
-  geom_line(linewidth = 0.5) +
-  geom_point(size = 2) +
-  facet_grid(tail ~ ratevar, scales = "free_y") +
-  scale_color_viridis_c(option = "mako", end = 0.85) +
-  theme_bw() + theme(panel.grid.major.x = element_blank()) +
-  labs(x = NULL, y = TeX(r'(Threshold at $p=0.01$)'), color = TeX(r'($D$)'))
-pz
-
-plot_grid(
-  p3 + theme(legend.position = "bottom"),
-  plot_grid(
-    p1 + theme(legend.position = "none", axis.title.y = element_blank()),
-    p2 + theme(legend.position = "none", axis.title.y = element_blank()),
-    ncol = 1
-  ),
-  pz + theme(legend.position = "bottom") + 
-    # guides(color = guide_legend(nrow = 2, byrow = TRUE)) +
-    theme(legend.margin = margin(0, 0, 0, 0)),
-  nrow=1, rel_widths = c(0.8, 0.75, 0.8)
-)
-# ggsa
 
 tm <- plot_grid(
   p1 + theme(legend.position = "none", axis.title.y = element_blank()),

@@ -118,7 +118,7 @@ def main() -> int:
     many.add_argument("--seeds", help="comma- or space-separated [every seed in genomes/]")
     many.add_argument("--alphas", default="5 22")
     many.add_argument("--levels", default="0.001 0.01 0.05 0.10 0.18")
-    many.add_argument("--outdir", default="./results", help="writes OUTDIR/plan.tsv")
+    many.add_argument("--outdir", default="./results-wfmash-comparison", help="writes OUTDIR/plan.tsv")
     args = p.parse_args()
 
     # No --seed/--level means: the whole design, with defaults. This is the "just run it" mode.

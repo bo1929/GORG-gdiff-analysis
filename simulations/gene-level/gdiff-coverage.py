@@ -61,7 +61,7 @@ def pct(part, whole):
 
 def main() -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--outdir", default="./results", help="results directory holding <pair>/roll.tsv [./results]")
+    p.add_argument("--outdir", default="./results-wfmash-comparison", help="results directory holding <pair>/roll.tsv [./results-wfmash-comparison]")
     p.add_argument("--per-pair", action="store_true", help="also list every pair")
     args = p.parse_args()
 

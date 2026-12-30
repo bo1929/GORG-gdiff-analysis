@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """STAGE 05 -- merge the per-pair tables into whole-run tables.
 
-  05-collect.py --outdir DIR   # [./results]
+  05-collect.py --outdir DIR   # [./results-wfmash-comparison]
 
 IN
   OUTDIR/<pair>/genome.tsv          one row of genome-wide coverage per pair
@@ -142,8 +142,8 @@ def plan_order(outdir):
 def main() -> int:
     p = argparse.ArgumentParser(description=__doc__,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--outdir", default="./results",
-                   help="directory holding the per-pair subdirectories [./results]")
+    p.add_argument("--outdir", default="./results-wfmash-comparison",
+                   help="directory holding the per-pair subdirectories [./results-wfmash-comparison]")
     args = p.parse_args()
 
     # `pair` is the variant directory name, written by stage 02's timeit.py calls.

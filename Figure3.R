@@ -8,7 +8,7 @@ library(ggtext)
 library(latex2exp)
 
 ## ---- a: gene-level distances ----------------------------------------------
-genes <- vroom("simulations/gene-level/results/genes-joined-all.tsv.gz", show_col_types = FALSE)
+genes <- vroom("simulations/gene-level/results-wfmash-comparison/genes-joined-all.tsv.gz", show_col_types = FALSE)
 
 thw <- 0.5
 inter <- genes %>%

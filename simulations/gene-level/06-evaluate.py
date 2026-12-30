@@ -132,7 +132,7 @@ def stats(rows, method, min_cov):
 
 def main() -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--outdir", default="./results", help="results directory [./results]")
+    p.add_argument("--outdir", default="./results-wfmash-comparison", help="results directory [./results-wfmash-comparison]")
     p.add_argument("--in", dest="inputs", nargs="+", help="per-gene tables [OUTDIR/*/genes-joined.tsv]")
     p.add_argument("--min-wf-cov", type=float, default=0.5, help="wfmash coverage gate [0.5]")
     p.add_argument("-o", "--out", help="output table [OUTDIR/metrics.tsv]")

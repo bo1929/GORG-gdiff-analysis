@@ -290,7 +290,7 @@ def main() -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--variant")
     p.add_argument("--plan", help="run every row of the design")
-    p.add_argument("--outdir", default="./results")
+    p.add_argument("--outdir", default="./results-wfmash-comparison")
     p.add_argument("--seed", default="")
     p.add_argument("--alpha", default="")
     p.add_argument("--level", default="", help="target divergence; the stage-06 pooling key")
