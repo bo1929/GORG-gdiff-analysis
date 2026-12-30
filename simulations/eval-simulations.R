@@ -10,6 +10,7 @@ library(cowplot)
 # library(fitdistrplus)
 # install.packages("ggforce")
 library(ggforce)
+library(scales)
 
 # detach("package:fitdistrplus", unload = TRUE)
 # detach("package:MASS", unload = TRUE)
@@ -88,7 +89,7 @@ df %>%
   scale_y_continuous(labels = percent, trans="log", breaks = c(0.001, 0.01, 0.1, 1)) +
   scale_color_manual(values = mc) +
   scale_fill_manual(values = mc)
-ggsave("./S-mape-lt100-missing_data-long.pdf", width = 11, height = 2)
+# ggsave("./S-mape-lt100-missing_data-long.pdf", width = 11, height = 2)
 # ggsave("./S-mape-lt100-missing_data.pdf", width = 8, height = 4)
 # We should clarify in the label of dashing2 that it's containment.
 
@@ -117,7 +118,7 @@ df %>%
   scale_color_manual(values = mc) +
   scale_fill_manual(values = mc) +
   coord_cartesian(ylim = c(0.0001, 1))
-ggsave("./S-ape-lt100-violin.pdf", width = 6, height = 2)
+# ggsave("./S-ape-lt100-violin.pdf", width = 6, height = 2)
 
 df %>%
   mutate(true_ani_bin=cut(1-true_ani/100, c(0.01, 0.05, 0.1, 0.2))) %>%
@@ -135,7 +136,7 @@ df %>%
   scale_y_continuous(labels = percent) +
   scale_color_manual(values = mc) +
   scale_fill_manual(values = mc)
-ggsave("./S-bias-lt99-stat_smooth-high-wmissing.pdf", width = 4, height = 2.5)
+# ggsave("./S-bias-lt99-stat_smooth-high-wmissing.pdf", width = 4, height = 2.5)
 
 bb <- df %>%
   mutate(true_ani_bin=cut(1-true_ani/100, c(0.01, 0.05, 0.1, 0.2))) %>%
@@ -155,7 +156,7 @@ bb <- df %>%
   scale_color_manual(values = mc) +
   scale_fill_manual(values = mc)
 bb
-ggsave("./S-bias-lt99-stat_smooth-high-womissing.pdf", width = 4, height = 2.5)
+# ggsave("./S-bias-lt99-stat_smooth-high-womissing.pdf", width = 4, height = 2.5)
 
 df %>%
   mutate(true_ani_bin=cut(1-true_ani/100, c(0.01, 0.05, 0.1, 0.2))) %>%
@@ -173,7 +174,7 @@ df %>%
   scale_y_continuous(labels = percent) +
   scale_color_manual(values = mc) +
   scale_fill_manual(values = mc)
-ggsave("./S-bias-lt99-stat_smooth-rate-complete.pdf", width = 5, height = 3)
+# ggsave("./S-bias-lt99-stat_smooth-rate-complete.pdf", width = 5, height = 3)
 
 df %>% filter(true_ani <= 99) %>%
   filter(missing_percent == 0) %>%
@@ -190,7 +191,7 @@ df %>% filter(true_ani <= 99) %>%
   scale_y_continuous(labels = percent) +
   scale_color_manual(values = mc) +
   scale_fill_manual(values = mc)
-ggsave("./S-bias-lt99-ratevar_change.pdf", width = 5, height = 3)
+# ggsave("./S-bias-lt99-ratevar_change.pdf", width = 5, height = 3)
 
 df %>% filter(true_ani <= 99) %>%
   filter(ratevar == "high") %>%
@@ -209,7 +210,7 @@ df %>% filter(true_ani <= 99) %>%
   scale_y_continuous(labels = percent) +
   scale_color_manual(values = mc) +
   scale_fill_manual(values = mc)
-ggsave("./S-bias-lt99-missing_change.pdf", width = 5, height = 3)
+# ggsave("./S-bias-lt99-missing_change.pdf", width = 5, height = 3)
 
 df %>%
   filter(ratevar == "high") %>%
@@ -230,7 +231,7 @@ df %>%
   theme_bw() +
   scale_color_manual(values = mc) +
   scale_fill_manual(values = mc)
-ggsave("./S-bias-lt100-high-complete.pdf", width = 8, height = 4.5)
+# ggsave("./S-bias-lt100-high-complete.pdf", width = 8, height = 4.5)
 
 rv <- df %>%
   filter(missing_percent == 0) %>%
@@ -254,7 +255,7 @@ rv <- df %>%
   scale_y_continuous(labels=percent) +
   scale_shape_manual(values = c(16, 16, 17, 16, 16))
 rv
-ggsave("./S-mape-lt100-ratevar_change-alt.pdf", width = 6, height = 2.5)
+# ggsave("./S-mape-lt100-ratevar_change-alt.pdf", width = 6, height = 2.5)
 
 df %>%
   filter(true_ani != 100) %>%
@@ -354,125 +355,6 @@ df_gdiff %>%
   scale_fill_manual(values=c("#BD4030", "#9D4030", "#7D4030", "#5D4030", "#3D4030")) +
   theme(legend.position = "bottom", legend.direction = "vertical")
 ggsave("./S-gdiff-config-compare.pdf", width = 5, height = 4)
-}
-
-# Comparing different configurations of skani
-if (T) {
-  df_skani <- merge(
-    rbind(
-      vroom("results/distances/skani-slow-min-af0.tsv") %>%  mutate(method="skani: --slow --min-af 0 (*)"),
-      vroom("results/distances/skani-c125-min-af0.tsv") %>%  mutate(method="skani: default"), 
-      vroom("results/distances/skani-robust-min-af0-c70.tsv") %>%  mutate(method="skani: --robust -c 70")
-    )%>% 
-      select(genome_a, genome_b, ani_pct, method),
-    dfm
-  )
-  df_skani %>%
-    mutate(true_ani_bin=cut(1-true_ani/100, c(0, 0.01, 0.1, 0.2))) %>%
-    filter(ratevar == "high") %>% filter(true_ani != 100) %>%
-    filter(missing_percent == 0) %>%
-    ggplot() +
-    geom_hline(yintercept = 0.00001, linetype = 14) +
-    aes(x=true_ani_bin, y=abs(true_ani-ani_pct)/(100-true_ani), fill=method) +
-    geom_boxplot(outliers = F) +
-    # stat_summary(aes(color=method)) +
-    # stat_summary(geom="line", aes(group=method, color=method), position = position_dodge2()) +
-    labs(y=TeX(r'(Absolute error (%))'), x="Missing portion (%)", fill="Configuration") +
-    theme_bw() +
-    scale_y_continuous(transform = "log", labels=percent, breaks=c(0.0001, 0.001, 0.01, 0.1)) +
-    scale_fill_manual(values=c("#668DCA", "#968DCA", "#769DA6")) +
-    theme(legend.position = "bottom", legend.direction = "vertical")
-ggsave("./S-skani-config-compare.pdf", width = 4, height = 4)
-}
-
-# Comparing different configurations of mash
-if (T) {
-  df_mash <- merge(
-    rbind(
-      vroom("results/distances/mash-k19-s10000.tsv") %>% mutate(method="mash: -k 19 -s 10000 (*)"), 
-      vroom("results/distances/mash-k21-s1000.tsv") %>% mutate(method="mash: -k 21 -s 1000"), 
-      vroom("results/distances/mash-k21-s10000.tsv") %>% mutate(method="mash: -k 21 -s 10000"), 
-      vroom("results/distances/mash-k23-s10000.tsv") %>% mutate(method="mash: -k 23 -s 10000")
-    )%>% 
-      mutate(ani_pct=100-100*distance) %>% 
-      select(genome_a, genome_b, ani_pct, method),
-    dfm
-  )
-  df_mash %>%
-    mutate(true_ani_bin=cut(1-true_ani/100, c(0, 0.01, 0.1, 0.2))) %>%
-    filter(ratevar == "high") %>% filter(true_ani != 100) %>%
-    filter(missing_percent == 0) %>%
-    ggplot() +
-    geom_hline(yintercept = 0.00001, linetype = 14) +
-    aes(x=true_ani_bin, y=abs(true_ani-ani_pct)/(100-true_ani), fill=method) +
-    geom_boxplot(outliers = F) +
-    # stat_summary(aes(color=method)) +
-    # stat_summary(geom="line", aes(group=method, color=method), position = position_dodge2()) +
-    labs(y=TeX(r'(Absolute error (%))'), x="Missing portion (%)", fill="Configuration") +
-    theme_bw() +
-    scale_y_continuous(transform = "log", labels=percent, breaks=c(0.0001, 0.001, 0.01, 0.1)) +
-    scale_fill_manual(values=c("#C3A97E", "#C1B95E", "#C1991E", "#C17900")) +
-    theme(legend.position = "bottom", legend.direction = "vertical")
-  ggsave("./S-mash-config-compare.pdf", width = 5, height = 4)
-}
-
-# Comparing different configurations of fastani
-if (T) {
-  df_fastani <- merge(
-    rbind(
-      vroom("results/distances/fastani-frag1000.tsv") %>%  mutate(method="fastani: --fragLen 1000 --minFraction 0.1 (*)"), 
-      vroom("results/distances/fastani-frag3000.tsv") %>%  mutate(method="fastani --fragLen 3000 --minFraction 0.1")
-    )%>% 
-      # mutate(ani_pct=100-100*distance) %>% 
-      select(genome_a, genome_b, ani_pct, method),
-    dfm
-  )
-  df_fastani %>%
-    mutate(true_ani_bin=cut(1-true_ani/100, c(0, 0.01, 0.1, 0.2))) %>%
-    filter(ratevar == "high") %>% filter(true_ani != 100) %>%
-    filter(missing_percent == 0) %>%
-    ggplot() +
-    geom_hline(yintercept = 0.00001, linetype = 14) +
-    aes(x=true_ani_bin, y=abs(true_ani-ani_pct)/(100-true_ani), fill=method) +
-    geom_boxplot(outliers = F) +
-    # stat_summary(aes(color=method)) +
-    # stat_summary(geom="line", aes(group=method, color=method), position = position_dodge2()) +
-    labs(y=TeX(r'(Absolute error (%))'), x="Missing portion (%)", fill="Configuration") +
-    theme_bw() +
-    scale_y_continuous(transform = "log", labels=percent, breaks=c(0.0001, 0.001, 0.01, 0.1)) +
-    scale_fill_manual(values=c("#EFB111", "#D0D55C")) +
-    theme(legend.position = "bottom", legend.direction = "vertical")
-  ggsave("./S-fastani-config-compare.pdf", width = 5, height = 4)
-}
-
-# Comparing different configurations of dashing2
-if (T) {
-  df_dashing2 <- merge(
-    rbind(
-      vroom("results/distances/dashing2-v4.tsv") %>%  mutate(method="dashing2: --symmetric-containment -k 23 -S 2048 (*)"), 
-      vroom("results/distances/dashing2-default.tsv") %>%  mutate(method="dashing2: --mash-distance -k 31 -S 1024"), 
-      vroom("results/distances/dashing2-containment.tsv") %>%  mutate(method="dashing2: --containment")
-    )%>% 
-      mutate(ani_pct=100-100*distance) %>% 
-      select(genome_a, genome_b, ani_pct, method),
-    dfm
-  )
-  df_dashing2%>%
-    mutate(true_ani_bin=cut(1-true_ani/100, c(0, 0.01, 0.1, 0.2))) %>%
-    filter(ratevar == "high") %>% filter(true_ani != 100) %>%
-    filter(missing_percent == 0) %>%
-    ggplot() +
-    geom_hline(yintercept = 0.00001, linetype = 14) +
-    aes(x=true_ani_bin, y=abs(true_ani-ani_pct)/(100-true_ani), fill=method) +
-    geom_boxplot(outliers = F) +
-    # stat_summary(aes(color=method)) +
-    # stat_summary(geom="line", aes(group=method, color=method), position = position_dodge2()) +
-    labs(y=TeX(r'(Absolute error (%))'), x="Missing portion (%)", fill="Configuration") +
-    theme_bw() +
-    scale_y_continuous(transform = "log", labels=percent, breaks=c(0.0001, 0.001, 0.01, 0.1)) +
-    scale_fill_manual(values=c("#D0D55C", "#A09D6F", "#809D6F")) +
-    theme(legend.position = "bottom", legend.direction = "vertical")
-  ggsave("./S-dashing2-config-compare.pdf", width = 5, height = 4)
 }
 
 library(ggpmisc)
