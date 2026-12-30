@@ -148,7 +148,7 @@ lab_same  <- ref_label("same species", ref_same)
 lab_donor <- ref_label("donor", ref_donor)
 
 # gdiff-detect regions (boxes drawn below the distance points).
-map_regions <- read.delim("results/gdiff-map-regions.tsv", sep = "\t") %>%
+map_regions <- read.delim("results/gdiff-detect-phnCDEubiE.tsv", sep = "\t") %>%
   mutate(ref = factor(reference, levels = c(ref_same, ref_donor)),
          y = if_else(reference == ref_same, 0.392, 0.373),
          h = 0.013)

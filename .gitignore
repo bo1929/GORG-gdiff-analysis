@@ -1,3 +1,10 @@
+# Dryad:
+simulations/gene-level/results-wfmash-comparison.tar.gz
+simulations/gene-level/results-wfmash-comparison
+simulations/simgenomes-DIGS-uniform-intergenic.tar.gz
+simulations/simgenomes-DIGS-uniform-intergenic/
+contigs-gt80-complete/
+
 **/sketches/
 *.gs
 *.skc
