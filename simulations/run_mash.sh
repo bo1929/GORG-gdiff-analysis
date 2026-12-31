@@ -86,7 +86,8 @@ count_variants() {
     echo "$n"
 }
 
-CACHE="${CACHE:-.cache/mash-sim}"
+# Baseline sketches depend on k and s; include both in the cache key.
+CACHE="${CACHE:-.cache/mash-sim/k${k}-s${s}}"
 mkdir -p "$CACHE"
 
 IDX=0

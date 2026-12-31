@@ -272,6 +272,6 @@ fig3 <- plot_grid(
 )
 
 ggsave(
-  "results/figures/Figure3-top.pdf", fig3,
+  "results/figures/Figure4-top.pdf", fig3,
   width = 9, height = 3.2, units = "in", device = cairo_pdf, bg = "white"
 )

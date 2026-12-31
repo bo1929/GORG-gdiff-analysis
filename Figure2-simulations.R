@@ -191,7 +191,7 @@ df %>% filter(true_ani <= 99) %>%
   scale_y_continuous(labels = percent) +
   scale_color_manual(values = mc) +
   scale_fill_manual(values = mc)
-# ggsave("simulations/S-bias-lt99-ratevar_change.pdf", width = 5, height = 3)
+ggsave("simulations/S-bias-lt99-ratevar_change.pdf", width = 5, height = 3)
 
 df %>% filter(true_ani <= 99) %>%
   filter(ratevar == "high") %>%
@@ -210,7 +210,7 @@ df %>% filter(true_ani <= 99) %>%
   scale_y_continuous(labels = percent) +
   scale_color_manual(values = mc) +
   scale_fill_manual(values = mc)
-# ggsave("simulations/S-bias-lt99-missing_change.pdf", width = 5, height = 3)
+ggsave("simulations/S-bias-lt99-missing_change.pdf", width = 5, height = 3)
 
 df %>%
   filter(ratevar == "high") %>%
@@ -322,41 +322,6 @@ df %>%
   theme(axis.text.x.bottom = element_text(angle=0.45))
 ggsave("simulations/S-mae-gt99.pdf", width = 8, height = 2.5)
 
-mc = c("#809D6F", "#D0D55C", "#BD4030", "#C3A97E", "#769DA6", "#A69E33", "#734002", "#595622", "#8C873F",  "#474B71")
-
-# Comparing different configurations of gdiff
-if (T) {
-df_gdiff <- merge(
-  rbind(
-    vroom("simulations/results/distances/gdiff-frac50-k23-w23-h9-l500-n1000-delta3-chisq10828-p66.tsv") %>%  mutate(method="gdiff: -h 9 -l 500 --frac 0.5"),
-    vroom("simulations/results/distances/gdiff-frac50-k23-w23-h10-l500-n1000-delta3-chisq10828-p66.tsv") %>%  mutate(method="gdiff: -h 10 -l 500 --frac 0.5"),
-    vroom("simulations/results/distances/gdiff-frac50-k23-w23-h11-l500-n1000-delta3-chisq10828-p66.tsv") %>%  mutate(method="gdiff: -h 11 -l 500 --frac 0.5"),
-    vroom("simulations/results/distances/gdiff-frac33-k23-w23-h9-l500-n1000-delta3-chisq10828-p66.tsv") %>%  mutate(method="gdiff: -h 9 -l 500 --frac 0.33"),
-    vroom("simulations/results/distances/gdiff-frac50-k23-w23-h9-l333-n1000-delta3-chisq06635-p66.tsv") %>%  mutate(method="gdiff (default): -h 9 -l 333 --frac 0.5  (*)")
-  )%>% 
-    mutate(ani_pct=100-100*distance) %>% 
-    select(genome_a, genome_b, ani_pct, method),
-  dfm
-)
-df_gdiff %>%
-  mutate(true_ani_bin=cut(1-true_ani/100, c(0, 0.01, 0.1, 0.2))) %>%
-  filter(ratevar == "high") %>% filter(true_ani != 100) %>%
-  filter(missing_percent == 0) %>%
-  ggplot() +
-  geom_hline(yintercept = 0.00001, linetype = 14) +
-  aes(x=true_ani_bin, y=abs(true_ani-ani_pct)/(100-true_ani), fill=method) +
-  geom_boxplot(outliers = F) +
-  # stat_summary(aes(color=method)) +
-  # stat_summary(geom="line", aes(group=method, color=method), position = position_dodge2()) +
-  labs(y=TeX(r'(Absolute error (%))'), x="Missing portion (%)", fill="Configuration") +
-  theme_bw() +
-  scale_y_continuous(transform = "log", labels=percent, breaks=c(0.0001, 0.001, 0.01, 0.1)) +
-  scale_color_manual(values=c("#BD4030", "#9D4030", "#7D4030", "#5D4030", "#3D4030")) +
-  scale_fill_manual(values=c("#BD4030", "#9D4030", "#7D4030", "#5D4030", "#3D4030")) +
-  theme(legend.position = "bottom", legend.direction = "vertical")
-ggsave("simulations/S-gdiff-config-compare.pdf", width = 5, height = 4)
-}
-
 library(ggpmisc)
 
 LR_UB_THR   <- 6.635
@@ -388,7 +353,7 @@ read_samples <- function(path) {
 # ---------------- Load metadata ----------------
 meta <- vroom("simulations/metadata.tsv", delim = "\t", show_col_types = FALSE)
 
-# a5 keys, pruned (_p), with true ANI / missing% (like Figure1-simulations.R)
+# a5 keys, pruned (_p), with true ANI / missing% (like Figure2-simulations.R)
 dfm <- meta %>%
   filter(grepl("a5", key), grepl("_p", key)) %>%
   mutate(genome_b = seed,

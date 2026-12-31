@@ -33,7 +33,7 @@ read_samples <- function(path) {
 # ---------------- Load metadata ----------------
 meta <- vroom("metadata.tsv", delim = "\t", show_col_types = FALSE)
 
-# a5 keys, pruned (_p), with true ANI / missing% (like Figure1-simulations.R)
+# a5 keys, pruned (_p), with true ANI / missing% (like Figure2-simulations.R)
 dfm <- meta %>%
   filter(grepl("a5", key), grepl("_p", key)) %>%
   mutate(genome_b = seed,
