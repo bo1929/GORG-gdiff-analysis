@@ -1,4 +1,5 @@
 # GORG-gdiff-analysis
+[![DOI](https://zenodo.org/badge/github/1306780957.svg)](https://doi.org/10.5281/zenodo.25834542)
 
 Analysis code and processed tables for the GORG-Tropics ANI benchmark and gene-level comparison, and DIGS
 simulations benchmark. This repository generates the GORG/DIGS panels of Figure 2, the Figure 4 top row,
