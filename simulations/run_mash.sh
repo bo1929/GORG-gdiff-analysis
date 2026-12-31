@@ -5,7 +5,7 @@
 #   : method  param_setup  genome_a  genome_b  distance  p_value  shared_hashes  ani_pct
 #
 # Config via env:
-#   GENOMES      genome dir             (default: genomes)
+#   GENOMES      genome dir             (default: simgenomes-DIGS-default-intergenic)
 #   SUFFIX       baseline suffix        (default: _contigs.fasta)
 #   ONLY         comma-separated seed subset (default: all)
 #   JOBS         parallel worker count   (default: 16)
@@ -19,7 +19,7 @@
 #   k=31 s=10000 CONFIG=long-k ./run_mash.sh
 set -euo pipefail
 
-GENOMES="${GENOMES:-genomes}"
+GENOMES="${GENOMES:-simgenomes-DIGS-default-intergenic}"
 SUFFIX="${SUFFIX:-_contigs.fasta}"
 ONLY="${ONLY:-}"
 JOBS="${JOBS:-16}"

@@ -47,14 +47,14 @@ def write_plan(path, rows):
 
 def genome_paths(simdir, seed, alpha, variant):
     """Inputs that live in the simulation tree."""
-    sd = os.path.join(simdir, "genomes", seed)
+    sd = os.path.join(simdir, "simgenomes-DIGS-default-intergenic", seed)
     vd = os.path.join(sd, variant)
     return {
         "variant_dir": vd,
         "contigs": os.path.join(sd, f"{seed}_contigs.fasta"),
         "genes_faa": os.path.join(vd, "mutated_genes.faa"),
         "query_fa": os.path.join(vd, "mutated.fasta"),
-        "weights": os.path.join(sd, f"g_weights_a{alpha}.npy"),
+        "weights": os.path.join(sd, f"g_weights_a{alpha}.tsv.gz"),
         "gnd_file": os.path.join(vd, "gnd_aad.txt"),
     }
 

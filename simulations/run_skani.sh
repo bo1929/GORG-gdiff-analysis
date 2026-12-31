@@ -5,7 +5,7 @@
 #   : method  param_setup  genome_a  genome_b  ani_pct  af_ref_pct  af_query_pct
 #
 # Config via env:
-#   GENOMES      genome dir              (default: genomes)
+#   GENOMES      genome dir              (default: simgenomes-DIGS-default-intergenic)
 #   SUFFIX       baseline suffix         (default: _contigs.fasta)
 #   ONLY         comma-separated seed subset (default: all)
 #   JOBS         parallel worker count   (default: 8)
@@ -18,7 +18,7 @@
 #   ARGS="-c 200 -m 5000 --fast" CONFIG=fast ./run_skani.sh
 # set -euo pipefail
 
-GENOMES="${GENOMES:-genomes}"
+GENOMES="${GENOMES:-simgenomes-DIGS-default-intergenic}"
 SUFFIX="${SUFFIX:-_contigs.fasta}"
 ONLY="${ONLY:-}"
 JOBS="${JOBS:-8}"

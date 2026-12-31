@@ -3,13 +3,14 @@ simulations/gene-level/results-wfmash-comparison.tar.gz
 simulations/gene-level/results-wfmash-comparison
 simulations/simgenomes-DIGS-uniform-intergenic.tar.gz
 simulations/simgenomes-DIGS-uniform-intergenic/
+simulations/simgenomes-DIGS-default-intergenic.tar.gz
+simulations/simgenomes-DIGS-default-intergenic/
+simulations/results/samples-gdiff-DIGS.tar.gz
+simulations/results/samples/
 contigs-gt80-complete/
+dataset-GORG
 
-**/sketches/
-*.gs
-*.skc
-*.gdsk
-
+tmp
 *.tmp
 *.Rhistory
 *.pdf

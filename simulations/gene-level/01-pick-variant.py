@@ -64,7 +64,7 @@ def save_cache(path, cache):
 
 def candidates(simdir, seed, alpha, cache):
     """[(realised, label, variant)] for every candidate, filling cache. -> (rows, cache_fresh)."""
-    seed_dir = os.path.join(simdir, "genomes", seed)
+    seed_dir = os.path.join(simdir, "simgenomes-DIGS-default-intergenic", seed)
     pat = os.path.join(seed_dir, f"mutated_BLOSUM62_{seed}_a{alpha}_gnd*")
     variants = sorted(os.path.basename(d) for d in glob.glob(pat) if os.path.isfile(os.path.join(d, "mutated.fasta")))
     if not variants:
@@ -115,7 +115,7 @@ def main() -> int:
     one.add_argument("--alpha")
     one.add_argument("--level", type=float, help="target divergence, e.g. 0.01")
     many = p.add_argument_group("a design")
-    many.add_argument("--seeds", help="comma- or space-separated [every seed in genomes/]")
+    many.add_argument("--seeds", help="comma- or space-separated [every seed in simgenomes-DIGS-default-intergenic/]")
     many.add_argument("--alphas", default="5 22")
     many.add_argument("--levels", default="0.001 0.01 0.05 0.10 0.18")
     many.add_argument("--outdir", default="./results-wfmash-comparison", help="writes OUTDIR/plan.tsv")
@@ -123,7 +123,7 @@ def main() -> int:
 
     # No --seed/--level means: the whole design, with defaults. This is the "just run it" mode.
     if not args.seed and not args.seeds:
-        gens = os.path.join(args.simdir, "genomes")
+        gens = os.path.join(args.simdir, "simgenomes-DIGS-default-intergenic")
         args.seeds = " ".join(sorted(d for d in os.listdir(gens)
                                      if os.path.isdir(os.path.join(gens, d))))
         if not args.seeds:

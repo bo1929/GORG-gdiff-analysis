@@ -24,7 +24,7 @@
 #
 # Config via env:
 #   GDIFF        binary                 (default: ../bin/gdiff, arch dispatcher)
-#   GENOMES      genome dir             (default: genomes)
+#   GENOMES      genome dir             (default: simgenomes-DIGS-default-intergenic)
 #   SUFFIX       baseline suffix        (default: _contigs.fasta)
 #   ONLY         comma-separated seed subset (default: all)
 #   JOBS         parallel worker count   (default: 16)
@@ -44,7 +44,7 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 REPO_ROOT="$(cd "$HERE/.." && pwd)"
 
 GDIFF="${GDIFF:-$REPO_ROOT/bin/gdiff}"
-GENOMES="${GENOMES:-genomes}"
+GENOMES="${GENOMES:-simgenomes-DIGS-default-intergenic}"
 SUFFIX="${SUFFIX:-_contigs.fasta}"
 ONLY="${ONLY:-}"
 JOBS="${JOBS:-16}"

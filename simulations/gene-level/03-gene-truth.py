@@ -17,7 +17,7 @@ realised count, and at low divergence that fluctuation is large.
 from __future__ import annotations
 
 import argparse
-import json
+import gzip
 import os
 import re
 import sys
@@ -31,7 +31,7 @@ GENE_RE = re.compile(r"^>(\S+)\s*#\s*(\d+)\s*#\s*(\d+)\s*#\s*(-?\d+)")
 
 
 def read_contigs(path):
-    """[(name, length)] in FASTA order - the order the weight rows follow."""
+    """[(name, length)] in FASTA order - the order the weight columns follow."""
     out = []
     with open(path) as fh:
         for line in fh:
@@ -48,16 +48,16 @@ def read_seq(path):
 
 
 def read_weights(path, contigs):
-    with open(path) as fh:
-        raw = json.load(fh)
-    if len(raw) != len(contigs):
-        raise SystemExit(f"{path}: {len(raw)} weight rows but {len(contigs)} contigs")
-    rows = []
-    for (name, length), row in zip(contigs, raw):
-        if len(row) != length:
-            raise SystemExit(f"{path}: row for {name} has {len(row)} values, contig is {length} bp")
-        rows.append(np.array([0.0 if x is None else float(x) for x in row]))
-    return rows
+    with gzip.open(path, "rt") as fh:
+        header = fh.readline().rstrip("\n").split("\t")
+        expected = [name for name, _ in contigs]
+        if header[0] != "position" or header[1:] != expected:
+            raise SystemExit(f"{path}: header does not match the contig order")
+        data = np.loadtxt(fh, delimiter="\t", usecols=range(1, len(contigs) + 1), ndmin=2)
+    maxlen = max(length for _, length in contigs)
+    if data.shape[0] < maxlen:
+        raise SystemExit(f"{path}: {data.shape[0]} positions but longest contig is {maxlen} bp")
+    return [data[:length, i] for i, (_, length) in enumerate(contigs)]
 
 
 def read_genes(path, contig_names):

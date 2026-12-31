@@ -79,7 +79,7 @@ run_one() {  # run_one <seed> <alpha> <variant>
     local seed="$1" alpha="$2" variant="$3"
     # declared before use: in `local a=1 b=$a`, $a is expanded before a is assigned.
     local seeddir ref vdir out
-    seeddir="$SIMDIR/genomes/$seed"
+    seeddir="$SIMDIR/simgenomes-DIGS-default-intergenic/$seed"
     ref="$seeddir/${seed}_contigs.fasta"
     vdir="$seeddir/$variant"
     out="$OUTDIR/$variant"

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Iterate over each baseline genome and its variant -> baseline pairs.
 #
-# For every seed under genomes/, the baseline reference is the original
+# For every seed under simgenomes-DIGS-default-intergenic/, the baseline reference is the original
 # <seed>_contigs.fasta. Each variant is paired against that baseline:
 #   - complete variants:  every gnd/aad level dir (mutated.fasta)
 #   - pruned variants:    every nested mutated_p<miss>_s<s>.fasta
@@ -9,7 +9,7 @@
 # Prints one pair per line:  <variant_key>  <baseline_ref>
 #
 # Config via environment variables:
-#   GENOMES   directory containing seed genome folders (default: genomes)
+#   GENOMES   directory containing seed genome folders (default: simgenomes-DIGS-default-intergenic)
 #   ONLY      comma-separated subset of seeds (default: all)
 #   FORMAT    key | path   (default: key)
 # Example:
@@ -17,7 +17,7 @@
 #   FORMAT=path  ./iterate_variant_pairs.sh
 set -euo pipefail
 
-GENOMES="${GENOMES:-genomes}"
+GENOMES="${GENOMES:-simgenomes-DIGS-default-intergenic}"
 SUFFIX="_contigs.fasta"        # baseline file suffix (minus seed prefix)
 ONLY="${ONLY:-}"
 FORMAT="${FORMAT:-key}"        # key | path

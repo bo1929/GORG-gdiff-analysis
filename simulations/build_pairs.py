@@ -56,7 +56,7 @@ def build_rows(genomes_dir: Path):
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--genomes", type=Path, default=Path("genomes"), help="directory containing seed genome dirs")
+    parser.add_argument("--genomes", type=Path, default=Path("simgenomes-DIGS-default-intergenic"), help="directory containing seed genome dirs")
     parser.add_argument("--metadata", type=Path, default=Path("metadata.tsv"))
     parser.add_argument("--pairs", type=Path, default=Path("pairs.tsv"))
     args = parser.parse_args()

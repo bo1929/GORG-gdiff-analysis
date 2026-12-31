@@ -17,7 +17,7 @@
 # Config via env:
 #   DASHING2     dashing2 binary          (default: ../bin/dashing2, arch
 #                                         dispatcher, then PATH)
-#   GENOMES      genome dir               (default: genomes)
+#   GENOMES      genome dir               (default: simgenomes-DIGS-default-intergenic)
 #   SUFFIX       baseline suffix          (default: _contigs.fasta)
 #   ONLY         comma-separated seed subset (default: all)
 #   JOBS         parallel seed workers    (default: 8)
@@ -34,7 +34,7 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 REPO_ROOT="$(cd "$HERE/.." && pwd)"
 
 DASHING2="${DASHING2:-}"
-GENOMES="${GENOMES:-genomes}"
+GENOMES="${GENOMES:-simgenomes-DIGS-default-intergenic}"
 SUFFIX="${SUFFIX:-_contigs.fasta}"
 ONLY="${ONLY:-}"
 JOBS="${JOBS:-8}"

@@ -15,7 +15,7 @@
 # varied on its own. NxQ costs N*Q cells and will dominate a run at large N or Q -- at N=Q=100 that
 # is 10,000 cells -- so keep both modest when the full grid is wanted.
 #
-# IN   --seeds LIST            seed pool to draw from [every seed in genomes/]
+# IN   --seeds LIST            seed pool to draw from [every seed in simgenomes-DIGS-default-intergenic/]
 #      -n, --n INT             references to use [10]. If N exceeds the pool it is cycled, and the
 #                              repeated copies get a c<K>_ contig prefix so names stay unique.
 #      -q, --queries INT       queries to use [N]. Cycled from the same pool, same prefix rule.
@@ -127,11 +127,11 @@ echo "threads $THREADS (wfmash -t, gdiff --num-threads)"
 
 # ---------------------------------------------------------------- the pool of genomes
 if [ -z "$SEEDS" ]; then
-    SEEDS="$(cd "$SIMDIR/genomes" && ls -d */ 2>/dev/null | sed 's:/$::' | sort | tr '\n' ' ')"
+    SEEDS="$(cd "$SIMDIR/simgenomes-DIGS-default-intergenic" && ls -d */ 2>/dev/null | sed 's:/$::' | sort | tr '\n' ' ')"
 fi
 read -ra POOL <<< "$SEEDS"
 POOLN=${#POOL[@]}
-[ "$POOLN" -ge 1 ] || { echo "error: no seeds found under $SIMDIR/genomes" >&2; exit 1; }
+[ "$POOLN" -ge 1 ] || { echo "error: no seeds found under $SIMDIR/simgenomes-DIGS-default-intergenic" >&2; exit 1; }
 
 N="${NSET:-10}"
 Q="${QSET:-$N}"
@@ -185,7 +185,7 @@ for idx in $(seq 0 $((N - 1))); do
     k=$((idx / POOLN)); i=$((idx % POOLN))
     seed="${POOL[$i]}"; level="${LEVEL_OF[$idx]}"
     variant="$(pick_variant "$seed" "$level")"
-    ref="$SIMDIR/genomes/$seed/${seed}_contigs.fasta"
+    ref="$SIMDIR/simgenomes-DIGS-default-intergenic/$seed/${seed}_contigs.fasta"
     [ -f "$ref" ] || { echo "error: no $ref" >&2; exit 1; }
     pfx=""; [ "$k" -gt 0 ] && pfx="c${k}_"
     sed "s/^>/>${pfx}/" "$ref" > "$TMP/ref.$idx.fa"
@@ -200,7 +200,7 @@ for j in $(seq 0 $((Q - 1))); do
     k=$((j / POOLN)); i=$((j % POOLN))
     seed="${POOL[$i]}"; level="${LEVEL_OF[$((N + j))]}"
     variant="$(pick_variant "$seed" "$level")"
-    qry="$SIMDIR/genomes/$seed/$variant/mutated.fasta"
+    qry="$SIMDIR/simgenomes-DIGS-default-intergenic/$seed/$variant/mutated.fasta"
     [ -f "$qry" ] || { echo "error: no $qry" >&2; exit 1; }
     pfx=""; [ "$k" -gt 0 ] && pfx="c${k}_"
     sed "s/^>/>Q_${pfx}/" "$qry" > "$TMP/qry.$j.fa"
